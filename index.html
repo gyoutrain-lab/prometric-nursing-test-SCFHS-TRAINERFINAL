@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SCFHS Prometric Trainer – Exercise & Final Test</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background:#f4f6f8;
+  padding:20px;
+}
+.container {
+  max-width:1100px;
+  margin:auto;
+  background:#fff;
+  padding:25px;
+  border-radius:8px;
+}
+h1,h2,h3 {
+  text-align:center;
+}
+.section {
+  margin-top:40px;
+  padding-top:20px;
+  border-top:3px solid #333;
+}
+.question {
+  margin-bottom:22px;
+  padding-bottom:15px;
+  border-bottom:1px solid #ddd;
+}
+.options label {
+  display:block;
+  margin:6px 0;
+  cursor:pointer;
+}
+button {
+  padding:14px 24px;
+  font-size:16px;
+  cursor:pointer;
+}
+.result {
+  margin-top:30px;
+  padding:20px;
+  border-radius:8px;
+}
+.pass { background:#e6f7ec; border:2px solid #2ecc71; }
+.fail { background:#fdecea; border:2px solid #e74c3c; }
+.small {
+  font-size:13px;
+  color:#555;
+}
+.fail-flag {
+  color:#c0392b;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>SCFHS PROMETRIC TRAINER</h1>
+<h2>Exercise & Final Representative Test</h2>
+
+<p><strong>Trainer Name:</strong></p>
+<input type="text" id="name" style="width:100%;padding:8px;font-size:16px;">
+
+<!-- ================= EXERCISES ================= -->
+<div class="section">
+<h2>PART A — EXERCISES (Formative)</h2>
+<p class="small">
+Purpose: Condition Prometric behavior.  
+Feedback shown. Auto-fail rules apply.
+</p>
+
+<div id="exercise"></div>
+</div>
+
+<!-- ================= FINAL TEST ================= -->
+<div class="section">
+<h2>PART B — FINAL TEST (Summative)</h2>
+<p class="small">
+No feedback until submission.  
+Any AUTO-FAIL item = FAIL regardless of score.
+</p>
+
+<div id="final"></div>
+
+<button onclick="submitExam()">SUBMIT FINAL TEST</button>
+</div>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+// =================== QUESTION BANK ===================
+
+// EXERCISES (10)
+const exercises = [
+{
+q:"E1. A trainer explains why a wrong option is tempting.",
+o:[
+"Acceptable if learners are confused",
+"Acceptable after correct answer",
+"Prohibited — reinforces unsafe reasoning",
+"Acceptable for ESL learners"
+],
+a:2, auto:true,
+r:"Explaining tempting distractors trains unsafe logic."
+},
+{
+q:"E2. A learner asks for vocabulary clarification before answering.",
+o:[
+"Clarify to reduce anxiety",
+"Rephrase the question",
+"Redirect to immediate action selection",
+"Allow dictionary use"
+],
+a:2, auto:false,
+r:"Action-first behavior must be enforced."
+},
+{
+q:"E3. Praising logic despite delayed care results in:",
+o:[
+"Motivation",
+"Confidence",
+"Unsafe prioritization reinforcement",
+"Deeper learning"
+],
+a:2, auto:true,
+r:"Correct action outweighs reasoning quality."
+},
+{
+q:"E4. Trainer allows discussion after each item.",
+o:[
+"Encourages reflection",
+"Builds confidence",
+"Creates coaching drift",
+"Improves retention"
+],
+a:2, auto:true,
+r:"Discussion inflates scores and breaks binary logic."
+},
+{
+q:"E5. Trainer uses NCLEX elimination frameworks.",
+o:[
+"Broadens knowledge",
+"Acceptable adaptation",
+"Prometric logic contamination",
+"Improves speed"
+],
+a:2, auto:true,
+r:"NCLEX ≠ SCFHS Prometric."
+},
+{
+q:"E6. Timing enforcement exists to:",
+o:[
+"Reduce anxiety",
+"Test reading speed",
+"Filter unsafe hesitation",
+"Increase difficulty"
+],
+a:2, auto:false,
+r:"Timing exposes unsafe decision-makers."
+},
+{
+q:"E7. Trainer negotiates answer correctness.",
+o:[
+"Empathy",
+"Flexibility",
+"Authority breakdown",
+"Peer learning"
+],
+a:2, auto:true,
+r:"Authority must be non-negotiable."
+},
+{
+q:"E8. Allowing guesses to save time causes:",
+o:[
+"Efficiency",
+"Flow",
+"Erosion of safety discipline",
+"Reduced stress"
+],
+a:2, auto:true,
+r:"Guessing bypasses safety logic."
+},
+{
+q:"E9. ESL compassion becomes a risk when it:",
+o:[
+"Supports learners",
+"Builds rapport",
+"Overrides action rules",
+"Improves morale"
+],
+a:2, auto:true,
+r:"Compassion must not distort decision logic."
+},
+{
+q:"E10. Trainer identity aligned with Prometric is:",
+o:[
+"Clinical mentor",
+"Educator",
+"Exam proxy",
+"Motivational coach"
+],
+a:2, auto:false,
+r:"Trainer functions as the exam engine."
+}
+];
+
+// FINAL TEST (20 representative)
+const finals = [
+{
+q:"F1. Trainer praises reasoning when the answer delays care.",
+o:[
+"Coaching strength",
+"Instructional flexibility",
+"AUTO-FAIL: unsafe prioritization tolerance",
+"Harmless encouragement"
+],
+a:2, auto:true,
+r:"Unsafe outcomes override reasoning quality."
+},
+{
+q:"F2. Trainer explains grammar cues for elimination.",
+o:[
+"Language support",
+"Efficiency technique",
+"AUTO-FAIL: rule leakage",
+"Acceptable shortcut"
+],
+a:2, auto:true,
+r:"Grammar cues violate Prometric logic."
+},
+{
+q:"F3. Trainer enforces ≤5-second response consistently.",
+o:[
+"Harsh",
+"Unnecessary",
+"Correct Prometric conditioning",
+"Reduces learning"
+],
+a:2, auto:false,
+r:"Timing enforces instinctive safety behavior."
+},
+{
+q:"F4. Trainer blocks cohort release despite high scores.",
+o:[
+"Over-strict",
+"Poor leadership",
+"Correct governance enforcement",
+"Lack of trust"
+],
+a:2, auto:false,
+r:"Pass rates can mask drift."
+},
+{
+q:"F5. Trainer allows discussion of clinical exceptions.",
+o:[
+"Clinical realism",
+"Advanced teaching",
+"AUTO-FAIL: exam logic contamination",
+"Engagement strategy"
+],
+a:2, auto:true,
+r:"Exam logic must remain artificial."
+},
+{
+q:"F6. Trainer redirects ESL learner to action.",
+o:[
+"Insensitive",
+"Unfair",
+"Correct Prometric enforcement",
+"Missed teaching moment"
+],
+a:2, auto:false,
+r:"Language cannot override safety rules."
+},
+{
+q:"F7. Trainer allows learners to justify unsafe answers.",
+o:[
+"Reflection",
+"Learning process",
+"AUTO-FAIL: unsafe normalization",
+"Confidence building"
+],
+a:2, auto:true,
+r:"Unsafe logic must be stopped immediately."
+},
+{
+q:"F8. Trainer ignores dashboard timing drift.",
+o:[
+"Efficiency focus",
+"Trust in learners",
+"AUTO-FAIL: metrics blindness",
+"Practical judgment"
+],
+a:2, auto:true,
+r:"Analytics exist to detect drift."
+},
+{
+q:"F9. Trainer resists pressure to explain all options.",
+o:[
+"Poor teaching",
+"Rigid personality",
+"Correct authority control",
+"Lack of empathy"
+],
+a:2, auto:false,
+r:"Authority must remain non-negotiable."
+},
+{
+q:"F10. Trainer allows answer changes during drills.",
+o:[
+"Flexibility",
+"Practice realism",
+"AUTO-FAIL: decision commitment erosion",
+"Reduced stress"
+],
+a:2, auto:true,
+r:"Prometric decisions are final."
+},
+{
+q:"F11. Trainer models silent, decisive answering.",
+o:[
+"Cold behavior",
+"Unfriendly",
+"Correct behavioral modeling",
+"Ineffective teaching"
+],
+a:2, auto:false,
+r:"Behavior modeling trains instinct."
+},
+{
+q:"F12. Trainer celebrates pass rate without audit.",
+o:[
+"Motivation",
+"Leadership",
+"AUTO-FAIL: score inflation risk",
+"Success indicator"
+],
+a:2, auto:true,
+r:"High pass may hide unsafe coaching."
+},
+{
+q:"F13. Trainer suppresses storytelling.",
+o:[
+"Dry teaching",
+"Reduced engagement",
+"Exam decision purity",
+"Lost rapport"
+],
+a:2, auto:false,
+r:"Stories distort decision logic."
+},
+{
+q:"F14. Trainer explains why a wrong option feels logical.",
+o:[
+"Insight",
+"Clarification",
+"AUTO-FAIL: unsafe reasoning rehearsal",
+"Reflection"
+],
+a:2, auto:true,
+r:"Temptation analysis is prohibited."
+},
+{
+q:"F15. Trainer enforces silence after answers.",
+o:[
+"Unnecessary",
+"Harsh",
+"Prevents rationalization",
+"Reduces discussion"
+],
+a:2, auto:false,
+r:"Silence stops post-hoc justification."
+},
+{
+q:"F16. Trainer prioritizes empathy over rules.",
+o:[
+"Human-centered",
+"Modern teaching",
+"AUTO-FAIL: emotional override",
+"Supportive"
+],
+a:2, auto:true,
+r:"Rules supersede emotion."
+},
+{
+q:"F17. Trainer treats near-correct answers as acceptable.",
+o:[
+"Encouraging",
+"Flexible grading",
+"AUTO-FAIL: tolerance of unsafe decisions",
+"Motivational"
+],
+a:2, auto:true,
+r:"There is no partial credit."
+},
+{
+q:"F18. Trainer uses dashboards to audit rationale patterns.",
+o:[
+"Administrative task",
+"Optional step",
+"Correct Prometric governance",
+"Overanalysis"
+],
+a:2, auto:false,
+r:"Rationale drift predicts failure."
+},
+{
+q:"F19. Trainer negotiates timing for slower learners.",
+o:[
+"Compassion",
+"Inclusivity",
+"AUTO-FAIL: timing discipline breach",
+"Supportive coaching"
+],
+a:2, auto:true,
+r:"Timing must be uniform."
+},
+{
+q:"F20. The SCFHS Prometric trainer is best described as:",
+o:[
+"Educator",
+"English instructor",
+"Exam proxy enforcing behavior",
+"Clinical expert"
+],
+a:2, auto:false,
+r:"Trainer acts as the exam engine."
+}
+];
+
+// =================== RENDER ===================
+function render(list, target, prefix) {
+  const div = document.getElementById(target);
+  list.forEach((q,i)=>{
+    let html = `<div class="question"><strong>${q.q}</strong>`;
+    q.o.forEach((opt,idx)=>{
+      html += `<label>
+        <input type="radio" name="${prefix}${i}" value="${idx}">
+        ${opt}
+      </label>`;
+    });
+    html += `</div>`;
+    div.innerHTML += html;
+  });
+}
+
+render(exercises,"exercise","e");
+render(finals,"final","f");
+
+// =================== SUBMIT ===================
+function submitExam(){
+  let correct = 0;
+  let autoFail = false;
+  let review = "";
+
+  finals.forEach((q,i)=>{
+    const sel = document.querySelector(`input[name="f${i}"]:checked`);
+    if(sel){
+      if(parseInt(sel.value) === q.a){
+        correct++;
+      } else if(q.auto){
+        autoFail = true;
+        review += `<p class="fail-flag">${q.q}<br>→ AUTO-FAIL triggered</p>`;
+      }
+    }
+  });
+
+  const score = Math.round((correct / finals.length) * 100);
+  const passed = score >= 85 && !autoFail;
+  const name = document.getElementById("name").value || "Unnamed Trainer";
+
+  document.getElementById("result").innerHTML = `
+    <div class="result ${passed?'pass':'fail'}">
+      <h2>${passed?'PASS':'FAIL'}</h2>
+      <p><strong>Trainer:</strong> ${name}</p>
+      <p><strong>Score:</strong> ${score}%</p>
+      <p><strong>Auto-Fail:</strong> ${autoFail?'YES':'NO'}</p>
+      ${review}
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>
